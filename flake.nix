@@ -5,7 +5,10 @@
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     # Servers stay on stable.
     nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
-    catppuccin.url = "github:catppuccin/nix";
+    catppuccin = {
+      url = "github:catppuccin/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       # The `follows` keyword in inputs is used for inheritance.
@@ -18,9 +21,10 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # TODO: inline? Only a few lines take effect after our overrides.
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware/master";
-      # inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     t480-fprint-sensor = {
       url = "github:viktor-grunwaldt/t480-fingerprint-nixos";
@@ -30,6 +34,7 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # TODO: inline? Only runs nixfmt; a formatter output could replace it.
     git-hooks.url = "github:cachix/git-hooks.nix";
     git-hooks.inputs.nixpkgs.follows = "nixpkgs";
   };

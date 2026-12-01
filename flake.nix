@@ -70,9 +70,6 @@
           ./t480/configuration.nix
           disko.nixosModules.disko
           ./t480/disko.nix
-          {
-            _module.args.disks = [ "/dev/nvme0n1" ];
-          }
 
           # catppuccin.nixosModules.catppuccin
           inputs.nix-index-database.nixosModules.default
@@ -99,7 +96,6 @@
           ./matrix-server/configuration.nix
           inputs.disko.nixosModules.disko
           ./matrix-server/disko.nix
-          { _module.args.disks = [ "/dev/sda" ]; }
         ];
       };
     };

@@ -94,7 +94,7 @@ pkgs: {
       }
     ];
     language-server = {
-      pyright = {
+      pyrefly = {
         command = "pyrefly";
         args = [ "lsp" ];
       };

@@ -274,11 +274,9 @@ in
       settings = {
         user.name = "Viktor Grunwaldt";
         user.email = "v.gruenwaldt@protonmail.com";
-        extraConfig = {
-          merge.conflictstyle = "zdiff3";
-          pull.ff = "only";
-          init.defaultBranch = "main";
-        };
+        merge.conflictstyle = "zdiff3";
+        pull.ff = "only";
+        init.defaultBranch = "main";
       };
     };
     fish = {

@@ -196,9 +196,6 @@
       "lp" # bluetooth?
       # "docker" # eqv to root, read more about rootless docker
     ]; # Enable ‘sudo’ for the user.
-    packages = with pkgs; [
-      dconf
-    ];
     # Throwaway for build-vm and first install; later passwd changes persist.
     initialHashedPassword = "$y$j9T$AKGO/Q.MSASQc5jXZjKQ31$3NEhUjQ.Q/GGohZFSkKwDjdc.Y.ZEAF.q/LypsvAma/";
   };
@@ -261,6 +258,8 @@
   };
   # programs.steam.enable = true;
   programs.fish.enable = true;
+  # For Home Manager's dconf.settings.
+  programs.dconf.enable = true;
   # programs.sway.enable = true;
 
   # programs.gnupg.agent = {

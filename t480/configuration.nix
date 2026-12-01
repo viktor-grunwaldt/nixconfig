@@ -354,10 +354,9 @@
     "TS_DEBUG_FIREWALL_MODE=nftables"
   ];
 
-  # 3. Optimization: Prevent systemd from waiting for network online
-  # (Optional but recommended for faster boot with VPNs)
-  systemd.network.wait-online.enable = false;
-  boot.initrd.systemd.network.wait-online.enable = false;
+  # Don't wait for network-online; tailscaled reconnects on its own.
+  systemd.services.tailscaled.wants = lib.mkForce [ ];
+  systemd.services.tailscaled.after = lib.mkForce [ ];
 
   # Copy the NixOS configuration file and link it from the resulting system
   # (/run/current-system/configuration.nix). This is useful in case you

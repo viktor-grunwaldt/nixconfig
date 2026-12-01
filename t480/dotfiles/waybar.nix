@@ -10,7 +10,7 @@ waybarCSS: {
         "sway/window"
         "sway/mode"
       ];
-      modules-center = [ "" ];
+      modules-center = [ ];
       modules-right = [
         "tray"
         "network"

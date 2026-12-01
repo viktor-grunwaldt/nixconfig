@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
+    # Servers stay on stable.
+    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
     catppuccin.url = "github:catppuccin/nix";
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -92,12 +94,12 @@
           }
         ];
       };
-      nixosConfigurations.matrix-server = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.matrix-server = inputs.nixpkgs-stable.lib.nixosSystem {
         modules = [
           ./matrix-server/configuration.nix
           inputs.disko.nixosModules.disko
           ./matrix-server/disko.nix
-          { _module.args.disks = [ "/dev/nvme0n1" ]; }
+          { _module.args.disks = [ "/dev/sda" ]; }
         ];
       };
     };

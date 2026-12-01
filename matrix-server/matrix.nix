@@ -5,94 +5,86 @@
   ...
 }:
 let
-  domain = "v6r.eu";
-  matrixDomain = "matrix.${domain}";
-  clientConfig = {
-    "m.homeserver".base_url = "https://${matrixDomain}";
-    "m.identity_server" = { };
-  };
-  serverConfig = {
-    "m.server" = "${matrixDomain}:443";
-  };
-  mkWellKnown = data: ''
-    default_type application/json;
-    add_header Access-Control-Allow-Origin *;
-    return 200 '${builtins.toJSON data}';
-  '';
+  # vikt.gr itself is left for the homepage; user IDs are @name:matrix.vikt.gr.
+  serverName = "matrix.vikt.gr";
+  tuwunelPort = 6167;
+  rtcDomain = "matrix-rtc.vikt.gr";
+  jwtPort = 8080;
+  # "lk-jwt-service: <secret>", generated on first boot by livekit-key.service.
+  livekitKeyFile = "/etc/secrets/livekit.key";
+  livekit = config.services.livekit.settings;
 in
 {
-  services.matrix-synapse = {
+  # Flat (pre-2.0) option names only: the module sets them, and mixing spellings is an error.
+  services.matrix-tuwunel = {
     enable = true;
-    settings = {
-      server_name = domain;
-      public_baseurl = "https://${matrixDomain}";
-
-      listeners = [
-        {
-          port = 8008;
-          bind_addresses = [ "127.0.0.1" ];
-          type = "http";
-          tls = false;
-          x_forwarded = true;
-          resources = [
-            {
-              names = [
-                "client"
-                "federation"
-              ];
-              compress = true;
-            }
-          ];
-        }
-      ];
-
-      database = {
-        name = "psycopg2";
-        allow_unsafe_locale = true;
-        args = {
-          user = "matrix-synapse";
-          database = "matrix-synapse";
-          host = "/run/postgresql";
-        };
+    # Holds TUWUNEL_REGISTRATION_TOKEN=...; create it on the server, never in the store.
+    environmentFile = "/etc/secrets/tuwunel.env";
+    settings.global = {
+      server_name = serverName;
+      port = [ tuwunelPort ];
+      max_request_size = 100 * 1024 * 1024;
+      # Token-gated; the first account becomes admin. Set false once both accounts exist.
+      allow_registration = true;
+      # Matches Synapse's url_preview_enabled; the default CIDR denylist still applies.
+      url_preview_domain_contains_allowlist = [ "*" ];
+      http.ip_source = "rightmost_x_forwarded_for";
+      # tuwunel serves .well-known and /rtc/transports from these, so they cannot disagree.
+      well_known = {
+        client = "https://${serverName}";
+        server = "${serverName}:443";
+        livekit_url = "https://${rtcDomain}";
       };
-
-      max_upload_size_mib = 100;
-      url_preview_enabled = true;
-      enable_registration = false;
-      enable_metrics = false;
-      registration_shared_secret_path = "/var/lib/matrix-synapse/registration_secret";
-
-      trusted_key_servers = [
-        {
-          server_name = "matrix.org";
-        }
-      ];
     };
   };
 
-  services.postgresql = {
+  # Element Call (MatrixRTC): LiveKit SFU plus lk-jwt-service for call tokens.
+  services.livekit = {
     enable = true;
-    ensureDatabases = [ "matrix-synapse" ];
-    ensureUsers = [
-      {
-        name = "matrix-synapse";
-        ensureDBOwnership = true;
-      }
+    keyFile = livekitKeyFile;
+    settings = {
+      rtc = {
+        tcp_port = 7881;
+        enable_loopback_candidate = false;
+      };
+      # Only lk-jwt-service creates rooms, and only for this homeserver's users.
+      room.auto_create = false;
+    };
+  };
+
+  # Standalone mode: tuwunel lacks MSC4502/4512, which appservice mode needs.
+  services.lk-jwt-service = {
+    enable = true;
+    livekitUrl = "wss://${rtcDomain}";
+    keyFile = livekitKeyFile;
+    port = jwtPort;
+  };
+  systemd.services.lk-jwt-service.environment.LIVEKIT_FULL_ACCESS_HOMESERVERS = serverName;
+
+  systemd.services.livekit-key = {
+    description = "Generate the LiveKit API secret";
+    requiredBy = [
+      "livekit.service"
+      "lk-jwt-service.service"
     ];
+    before = [
+      "livekit.service"
+      "lk-jwt-service.service"
+    ];
+    unitConfig.ConditionPathExists = "!${livekitKeyFile}";
+    serviceConfig.Type = "oneshot";
+    path = [ pkgs.openssl ];
+    script = ''
+      install -d -m 700 ${dirOf livekitKeyFile}
+      (umask 077; echo "lk-jwt-service: $(openssl rand -hex 32)" > ${livekitKeyFile})
+    '';
   };
 
-  services.nginx.virtualHosts.${domain} = {
-    enableACME = true;
-    forceSSL = true;
-    locations."= /.well-known/matrix/server".extraConfig = mkWellKnown serverConfig;
-    locations."= /.well-known/matrix/client".extraConfig = mkWellKnown clientConfig;
-  };
-
-  services.nginx.virtualHosts.${matrixDomain} = {
+  services.nginx.virtualHosts.${serverName} = {
     enableACME = true;
     forceSSL = true;
     locations."/" = {
-      proxyPass = "http://127.0.0.1:8008";
+      proxyPass = "http://127.0.0.1:${toString tuwunelPort}";
       extraConfig = ''
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -102,5 +94,37 @@ in
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ 8448 ];
+  services.nginx.virtualHosts.${rtcDomain} = {
+    enableACME = true;
+    forceSSL = true;
+    locations."~ ^/(sfu/get|get_token|delegate_delayed_leave|healthz)" = {
+      proxyPass = "http://127.0.0.1:${toString jwtPort}";
+      recommendedProxySettings = true;
+    };
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:${toString livekit.port}";
+      proxyWebsockets = true;
+      recommendedProxySettings = true;
+      extraConfig = ''
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+      '';
+    };
+  };
+
+  # .well-known/matrix/server points federation at :443, so 8448 stays closed.
+  # LiveKit signalling (7880) goes through nginx; media uses ICE over UDP, or TCP 7881.
+  networking.firewall = {
+    allowedTCPPorts = [
+      80
+      443
+      livekit.rtc.tcp_port
+    ];
+    allowedUDPPortRanges = [
+      {
+        from = livekit.rtc.port_range_start;
+        to = livekit.rtc.port_range_end;
+      }
+    ];
+  };
 }

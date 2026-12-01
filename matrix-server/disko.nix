@@ -2,16 +2,19 @@
   disko.devices = {
     disk = {
       main = {
-        device = "/dev/nvme0n1";
+        device = "/dev/sda";
         type = "disk";
         content = {
           type = "gpt";
           partitions = {
+            # BIOS boot for GRUB on legacy-boot Hetzner Cloud VMs.
+            boot = {
+              size = "1M";
+              type = "EF02";
+            };
             ESP = {
-              priority = 1;
+              size = "512M";
               type = "EF00";
-              start = "1M";
-              end = "512M";
               content = {
                 type = "filesystem";
                 format = "vfat";

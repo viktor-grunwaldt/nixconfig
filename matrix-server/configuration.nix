@@ -66,6 +66,12 @@ in
     recommendedTlsSettings = true;
     recommendedOptimisation = true;
     recommendedProxySettings = true;
+    # Unknown hostnames: refuse the TLS handshake, drop plain HTTP.
+    virtualHosts."_" = {
+      default = true;
+      rejectSSL = true;
+      locations."/".return = "444";
+    };
   };
 
   security.acme = {

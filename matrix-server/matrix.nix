@@ -86,9 +86,6 @@ in
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString tuwunelPort}";
       extraConfig = ''
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header Host $host;
         client_max_body_size 100M;
       '';
     };
@@ -99,12 +96,10 @@ in
     forceSSL = true;
     locations."~ ^/(sfu/get|get_token|delegate_delayed_leave|healthz)" = {
       proxyPass = "http://127.0.0.1:${toString jwtPort}";
-      recommendedProxySettings = true;
     };
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString livekit.port}";
       proxyWebsockets = true;
-      recommendedProxySettings = true;
       extraConfig = ''
         proxy_read_timeout 300s;
         proxy_send_timeout 300s;

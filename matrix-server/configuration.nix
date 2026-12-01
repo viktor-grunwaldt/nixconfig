@@ -61,7 +61,12 @@ in
       PermitRootLogin = "prohibit-password";
     };
   };
-  services.nginx.enable = true;
+  services.nginx = {
+    enable = true;
+    recommendedTlsSettings = true;
+    recommendedOptimisation = true;
+    recommendedProxySettings = true;
+  };
 
   security.acme = {
     acceptTerms = true;

@@ -180,7 +180,12 @@
     virtualisation = {
       memorySize = 8192;
       cores = 6;
+      qemu.options = [
+        "-device virtio-vga-gl"
+        "-display gtk,gl=on" # or sdl,gl=on
+      ];
     };
+    hardware.graphics.enable = true;
   };
 
   # Copy the NixOS configuration file and link it from the resulting system

@@ -92,6 +92,8 @@
   };
   security.pam = {
     services.greetd.enableGnomeKeyring = true;
+    # swaylock comes from Home Manager; without this it can't unlock.
+    services.swaylock = { };
     loginLimits = [
       {
         domain = "@users";

@@ -355,6 +355,31 @@ in
     enable = true;
     settings.default-timeout = 3000;
   };
+  programs.swaylock.enable = true;
+  services.swayidle =
+    let
+      lock = "${config.programs.swaylock.package}/bin/swaylock -f";
+      swaymsg = "${config.wayland.windowManager.sway.package}/bin/swaymsg";
+    in
+    {
+      enable = true;
+      events = {
+        before-sleep = lock;
+        lock = lock;
+      };
+      timeouts = [
+        {
+          timeout = 300;
+          command = lock;
+        }
+        {
+          timeout = 600;
+          # No single quotes: HM puts each command in a single-quoted ExecStart arg.
+          command = ''${swaymsg} "output * power off"'';
+          resumeCommand = ''${swaymsg} "output * power on"'';
+        }
+      ];
+    };
   programs.waybar = import ./dotfiles/waybar.nix waybarCSS;
 
   wayland.windowManager.sway = {
@@ -525,6 +550,7 @@ in
 
     sway.enable = true;
     mako.enable = true;
+    swaylock.enable = true;
     kvantum.enable = true;
     kvantum.apply = true;
     gtk.icon.enable = false;

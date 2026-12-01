@@ -70,6 +70,9 @@ in
     virtualHosts."_" = {
       default = true;
       rejectSSL = true;
+      # Exactly one vhost must set reuseport; it owns the shared QUIC socket.
+      quic = true;
+      reuseport = true;
       locations."/".return = "444";
     };
   };

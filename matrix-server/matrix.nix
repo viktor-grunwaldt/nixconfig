@@ -13,6 +13,10 @@ let
   # "lk-jwt-service: <secret>", generated on first boot by livekit-key.service.
   livekitKeyFile = "/etc/secrets/livekit.key";
   livekit = config.services.livekit.settings;
+  # Browsers only try HTTP/3 after seeing this header.
+  altSvc = ''
+    add_header Alt-Svc 'h3=":443"; ma=86400' always;
+  '';
 in
 {
   # Flat (pre-2.0) option names only: the module sets them, and mixing spellings is an error.
@@ -83,6 +87,8 @@ in
   services.nginx.virtualHosts.${serverName} = {
     enableACME = true;
     forceSSL = true;
+    quic = true;
+    extraConfig = altSvc;
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString tuwunelPort}";
       extraConfig = ''
@@ -94,6 +100,8 @@ in
   services.nginx.virtualHosts.${rtcDomain} = {
     enableACME = true;
     forceSSL = true;
+    quic = true;
+    extraConfig = altSvc;
     locations."~ ^/(sfu/get|get_token|delegate_delayed_leave|healthz)" = {
       proxyPass = "http://127.0.0.1:${toString jwtPort}";
     };
@@ -115,6 +123,8 @@ in
       443
       livekit.rtc.tcp_port
     ];
+    # HTTP/3
+    allowedUDPPorts = [ 443 ];
     allowedUDPPortRanges = [
       {
         from = livekit.rtc.port_range_start;

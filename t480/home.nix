@@ -423,8 +423,14 @@ in
       };
       assigns = {
         "workspace 1" = [ { app_id = "firefox"; } ];
-        "workspace 4" = [ { class = "vesktop"; } ];
-        "workspace 5" = [ { app_id = "org.keepassxc.KeePassXC"; } ];
+        "workspace 4" = [ { app_id = "vesktop"; } ];
+        # Main window only; dialogs (browser unlock/access) open on the active workspace.
+        "workspace 5" = [
+          {
+            app_id = "org.keepassxc.KeePassXC";
+            title = "^(?!Unlock Database - ).*KeePassXC$";
+          }
+        ];
       };
       # manually injecting catppuccin config
       # nixfmt: off

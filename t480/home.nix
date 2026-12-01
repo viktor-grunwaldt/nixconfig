@@ -113,6 +113,7 @@ in
     # # cache rebuild through `fc-cache -rv`
     # # UPDATE: cache rebuild wasn't necessary
     nerd-fonts.hack
+    andika # mpv subtitles
 
     # # You can also create simple shell scripts directly inside your
     # # configuration. For example, this adds a command 'my-hello' to your
@@ -367,7 +368,7 @@ in
       terminal = "alacritty";
       defaultWorkspace = "workspace number 1";
       fonts = {
-        names = [ "Hack" ];
+        names = [ "Hack Nerd Font" ];
         size = 13.0;
       };
       input = {

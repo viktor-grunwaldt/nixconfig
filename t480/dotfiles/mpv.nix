@@ -42,7 +42,7 @@ pkgs: inputConf: {
     osd-duration = 2000;
     osd-status-msg = "$\\{time-pos} / $\\{duration}$\\{?percent-pos:　($\\{percent-pos}%)}$\\{?frame-drop-count:$\\{!frame-drop-count==0:　Dropped: $\\{frame-drop-count}}}\\n$\\{?chapter:Chapter: $\\{chapter}}";
 
-    osd-font = "Hack";
+    osd-font = "Hack Nerd Font";
     osd-font-size = 32;
     osd-color = "#CCFFFFFF";
     osd-border-color = "#DD322640";
@@ -75,7 +75,8 @@ pkgs: inputConf: {
     sub-ass-use-video-data = "all";
     sub-fix-timing = true;
     sub-auto = "fuzzy";
-    sub-font = "Andika New Basic Bold";
+    sub-font = "Andika";
+    sub-bold = true;
     sub-font-size = 52;
     sub-blur = 0.2;
     sub-border-color = "0.0/0.0/0.0/1.0";

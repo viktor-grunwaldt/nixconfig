@@ -69,7 +69,6 @@ in
     # pkgs.hello
 
     # required for sway
-    wlroots
     wl-clipboard
     # autotiling-rs
     sway-contrib.grimshot

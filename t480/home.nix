@@ -40,19 +40,11 @@ let
   font-path = "${pkgs.nerd-fonts.hack}/share/fonts/truetype/NerdFonts/Hack/HackNerdFontMono-Regular.ttf";
 in
 {
-  # Home Manager needs a bit of information about you and the paths it should
-  # manage.
   home.username = username;
   home.homeDirectory = "/home/${username}";
 
-  # This value determines the Home Manager release that your configuration is
-  # compatible with. This helps avoid breakage when a new Home Manager release
-  # introduces backwards incompatible changes.
-  #
-  # You should not change this value, even if you update Home Manager. If you do
-  # want to update the value, then make sure to first check the Home Manager
-  # release notes.
-  home.stateVersion = "24.05"; # Please read the comment before changing.
+  # https://nix-community.github.io/home-manager/options.xhtml#opt-home.stateVersion
+  home.stateVersion = "24.05";
 
   # Allow unfree for vscode ( in flake )
   # Allow unfree from commandline
@@ -61,13 +53,7 @@ in
   #   allowUnfree = true;
   # };
 
-  # The home.packages option allows you to install Nix packages into your
-  # environment.
   home.packages = with pkgs; [
-    # # Adds the 'hello' command to your environment. It prints a friendly
-    # # "Hello, world!" when run.
-    # pkgs.hello
-
     # required for sway
     wl-clipboard
     # autotiling-rs
@@ -98,44 +84,11 @@ in
     pstree
     fzf
 
-    # # It is sometimes useful to fine-tune packages, for example, by applying
-    # # overrides. You can do that directly here, just don't forget the
-    # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
-    # # fonts?
-    # (pkgs.nerd-fonts.override { fonts = [ "Hack" ]; })
-    #
-    # # XXX: Since 2024-11-09 this is no longer the way.The `nerdfonts` package has
-    # # been split up into `nerd-fonts.<font>` packages
-    # https://github.com/NixOS/nixpkgs/commit/de4dbc58fdeb84694d47d6c3f7b9f04a57cc4231
-    #
-    # # I'll try to fix it by 1. referencting relevant font package and 2. forcing font
-    # # cache rebuild through `fc-cache -rv`
-    # # UPDATE: cache rebuild wasn't necessary
     nerd-fonts.hack
     andika # mpv subtitles
-
-    # # You can also create simple shell scripts directly inside your
-    # # configuration. For example, this adds a command 'my-hello' to your
-    # # environment:
-    # (pkgs.writeShellScriptBin "my-hello" ''
-    #   echo "Hello, ${config.home.username}!"
-    # '')
   ];
-  # Home Manager is pretty good at managing dotfiles. The primary way to manage
-  # plain files is through 'home.file'.
   home.file = {
-    # # Building this configuration will create a copy of 'dotfiles/screenrc' in
-    # # the Nix store. Activating the configuration will then make '~/.screenrc' a
-    # # symlink to the Nix store copy.
-    # ".screenrc".source = dotfiles/screenrc;
-
     # ".ssh/allowed_signers".text = "* ${builtins.readFile "/home/vi/.ssh/id_ed25519.pub}"}";
-
-    # # You can also set the file content immediately.
-    # ".gradle/gradle.properties".text = ''
-    #   org.gradle.console=verbose
-    #   org.gradle.daemon.idletimeout=3600000
-    # '';
 
     # fancy GHCI (haskell REPL) prompt
     ".ghci".text = ''
@@ -152,22 +105,6 @@ in
     NEWT_COLORS = "root=,black;window=,black;border=blue,black;title=blue,black;textbox=white,black;button=black,blue;actbutton=white,blue;compactbutton=white,black;listbox=white,black;actlistbox=black,white;sellistbox=black,blue;actsellistbox=black,blue;checkbox=white,black;actcheckbox=black,white";
   };
 
-  # Home Manager can also manage your environment variables through
-  # 'home.sessionVariables'. These will be explicitly sourced when using a
-  # shell provided by Home Manager. If you don't want to manage your shell
-  # through Home Manager then you have to manually source 'hm-session-vars.sh'
-  # located at either
-  #
-  #  ~/.nix-profile/etc/profile.d/hm-session-vars.sh
-  #
-  # or
-  #
-  #  ~/.local/state/nix/profiles/profile/etc/profile.d/hm-session-vars.sh
-  #
-  # or
-  #
-  #  /etc/profiles/per-user/vi/etc/profile.d/hm-session-vars.sh
-  #
   fonts.fontconfig.enable = true;
 
   programs = {
@@ -579,6 +516,5 @@ in
     # Copy over my fish functions that aren't managed by Nix
     fish-functions;
 
-  # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
 }

@@ -4,7 +4,6 @@ pkgs: inputConf: {
     # mpvScripts.builtins.autoload
     mpvScripts.autoload
   ];
-  # Use the contents of your mpv.conf file
   config = {
     geometry = "50%:50%";
     alang = "ja,jp,jpn,en,eng,de,deu,ger";

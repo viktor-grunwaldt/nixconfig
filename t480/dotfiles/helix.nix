@@ -3,8 +3,6 @@ pkgs: {
   defaultEditor = true;
   extraPackages = with pkgs; [
     nixd
-    # nixfmt is in the process of being adopted by the NixOS org
-    # see https://github.com/NixOS/nixfmt/issues/153
     nixfmt
   ];
   settings = {

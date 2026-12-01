@@ -192,6 +192,7 @@
     packages = with pkgs; [
       dconf
     ];
+    # Throwaway for build-vm and first install; later passwd changes persist.
     initialHashedPassword = "$y$j9T$AKGO/Q.MSASQc5jXZjKQ31$3NEhUjQ.Q/GGohZFSkKwDjdc.Y.ZEAF.q/LypsvAma/";
   };
   programs.steam = {

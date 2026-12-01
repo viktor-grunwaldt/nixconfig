@@ -22,6 +22,10 @@
     "pipe-operators"
   ];
   nix.settings.auto-optimise-store = true;
+  nix.gc = {
+    automatic = true;
+    options = "--delete-older-than 14d";
+  };
   # pin nix registry to flake's nixpkgs version (nix shell doesn't have to pull every time)
   nix.registry.nixpkgs.flake = inputs.nixpkgs;
   nixpkgs.config.allowUnfree = true;
@@ -30,6 +34,8 @@
   # Use the systemd-boot EFI boot loader.
   boot.loader = {
     systemd-boot.enable = true;
+    # ESP is 511 MiB.
+    systemd-boot.configurationLimit = 10;
     efi.canTouchEfiVariables = true;
     # grub.enable = true;
     # grub.efiSupport = true;

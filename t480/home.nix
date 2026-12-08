@@ -279,11 +279,11 @@ in
       };
       timeouts = [
         {
-          timeout = 300;
+          timeout = 900;
           command = lock;
         }
         {
-          timeout = 600;
+          timeout = 1200;
           # No single quotes: HM puts each command in a single-quoted ExecStart arg.
           command = ''${swaymsg} "output * power off"'';
           resumeCommand = ''${swaymsg} "output * power on"'';

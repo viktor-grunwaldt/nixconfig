@@ -35,7 +35,7 @@ pkgs: {
         name = "python";
         auto-format = true;
         language-servers = [
-          "pyrefly"
+          "ty"
           "ruff"
         ];
       }
@@ -98,6 +98,10 @@ pkgs: {
       };
       ruff = {
         command = "ruff";
+        args = [ "server" ];
+      };
+      ty = {
+        command = "ty";
         args = [ "server" ];
       };
       nixd = {

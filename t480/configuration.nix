@@ -309,7 +309,10 @@
 
   # Sieci komputerowe:
   # virtualisation.virtualbox.host.enable = true;
-  virtualisation.libvirtd.enable = true;
+  virtualisation.libvirtd = {
+    enable = true;
+    qemu.package = pkgs.qemu_kvm;
+  };
   # virtualisation.virtualbox.host.enableKvm = true;
   # virtualisation.virtualbox.host.addNetworkInterface = false;
   # users.extraGroups.vboxusers.members = [ "vi" ];

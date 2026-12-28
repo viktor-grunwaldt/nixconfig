@@ -20,6 +20,9 @@
   # deduplicate on a background timer instead.
   nix.settings.auto-optimise-store = false;
   nix.optimise.automatic = true;
+  # Keep max-jobs * cores within the T480's 8 threads to avoid thrashing and thermal throttling.
+  nix.settings.max-jobs = 2;
+  nix.settings.cores = 4;
   nix.gc = {
     automatic = true;
     options = "--delete-older-than 14d";

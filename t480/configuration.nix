@@ -5,6 +5,10 @@
   inputs,
   ...
 }:
+let
+  # Drop optional EPUB thumbnailer (libgepub -> webkitgtk).
+  tumblerSlim = pkgs.tumbler.override { libgepub = null; };
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -64,7 +68,7 @@
 
   # thunar helpers
   services.gvfs.enable = true; # Mount, trash, and other functionalities
-  services.tumbler.enable = true; # Thumbnail support for images
+  services.dbus.packages = [ tumblerSlim ]; # Thumbnail support without libgepub/webkitgtk
 
   # https://nixos.wiki/wiki/Btrfs#Scrubbing
   services.btrfs.autoScrub = {
@@ -203,6 +207,7 @@
     ntfs3g
     polkit_gnome
     man-pages
+    tumblerSlim
   ];
   # environment.binsh = ''
   #   ${pkgs.dash}/bin/dash

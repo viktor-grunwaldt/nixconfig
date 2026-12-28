@@ -16,7 +16,10 @@
     "flakes"
     "pipe-operators"
   ];
-  nix.settings.auto-optimise-store = true;
+  # Avoid synchronous per-file hashing/hardlinking during rebuilds (especially on Btrfs);
+  # deduplicate on a background timer instead.
+  nix.settings.auto-optimise-store = false;
+  nix.optimise.automatic = true;
   nix.gc = {
     automatic = true;
     options = "--delete-older-than 14d";

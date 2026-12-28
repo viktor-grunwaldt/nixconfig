@@ -176,10 +176,6 @@ in
     };
     mpv = import ./dotfiles/mpv.nix pkgs inputConf;
     helix = import ./dotfiles/helix.nix pkgs;
-    vscode = {
-      enable = true;
-      package = pkgs.vscode.fhs;
-    };
     git = {
       enable = true;
       signing.format = null;

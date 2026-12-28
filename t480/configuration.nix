@@ -192,9 +192,6 @@
     # Throwaway for build-vm and first install; later passwd changes persist.
     initialHashedPassword = "$y$j9T$AKGO/Q.MSASQc5jXZjKQ31$3NEhUjQ.Q/GGohZFSkKwDjdc.Y.ZEAF.q/LypsvAma/";
   };
-  programs.steam = {
-    enable = true;
-  };
   programs.nix-index.package =
     inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system}.nix-index-with-small-db;
 

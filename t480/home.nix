@@ -62,7 +62,7 @@ in
 
     keepassxc
     syncthing
-    firefox
+    firefox-bin
     vesktop
     transmission_4-gtk
     thunderbird
@@ -411,7 +411,7 @@ in
           "Shift+Print" = "exec ${sway-contrib.grimshot}/bin/grimshot copy area";
           # programs stuff
           "${modifier}+d" = "exec ${tofi}/bin/tofi-drun --font ${font-path} | xargs swaymsg exec --";
-          "${modifier}+f" = "exec ${firefox}/bin/firefox";
+          "${modifier}+f" = "exec ${firefox-bin}/bin/firefox";
           "${modifier}+t" = "exec ${thunar}/bin/thunar";
           "${modifier}+Shift+v" = "exec ${vesktop}/bin/vesktop";
           "${modifier}+Shift+f" = "fullscreen";

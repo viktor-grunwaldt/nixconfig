@@ -28,8 +28,10 @@ in
       server_name = serverName;
       port = [ tuwunelPort ];
       max_request_size = 100 * 1024 * 1024;
-      # Token-gated; the first account becomes admin. Set false once both accounts exist.
-      allow_registration = true;
+      # Closed now that accounts exist; flip true temporarily to register another.
+      allow_registration = false;
+      # Btrfs is CoW: WAL fallocate cannot reserve space and pins extra disk.
+      rocksdb_allow_fallocate = false;
       # Matches Synapse's url_preview_enabled; the default CIDR denylist still applies.
       url_preview_domain_contains_allowlist = [ "*" ];
       http.ip_source = "rightmost_x_forwarded_for";
